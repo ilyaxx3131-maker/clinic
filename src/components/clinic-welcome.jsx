@@ -14,7 +14,7 @@ export default function ClinicWelcome() {
         <section className={styles.introduction} id="about" aria-labelledby="welcome-title">
           <div>
             <p className={styles.kicker}>کلینیک دندانپزشکی دکتر کرد</p>
-            <h1 id="welcome-title">آرامش، از اولین لبخند.</h1>
+            <h2 id="welcome-title">آرامش، از اولین لبخند.</h2>
           </div>
           <div className={styles.copy}>
             <p>قبل از اولین مراجعه، با فضای ما آشنا شوید.<br />برای پرسیدن سؤال‌ها و هماهنگی نوبت، کنارتان هستیم.</p>

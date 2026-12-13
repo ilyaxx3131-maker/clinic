@@ -5,6 +5,7 @@ import styles from "./hero.module.css";
 
 const links = [
   { href: "#home", label: "خانه" },
+  { href: "#doctors", label: "دندانپزشکان" },
   { href: "#about", label: "درباره ما" },
   { href: "#care", label: "خدمات" },
   { href: "#gallery", label: "گالری کلینیک" },

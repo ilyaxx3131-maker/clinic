@@ -173,3 +173,10 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+### 2026-12-13 — Video reveal and dental team
+
+- Requested a continuous handoff from the replacement clip and a coordinated doctor introduction below it. The remote snapshot lacked the local video and player.
+- The hero selects a video in public/videos at render/build time. Set CLINIC_INTRO_FILE to an exact filename if multiple edits exist. Otherwise the most recently modified supported file other than the legacy clinic-intro.mp4 takes priority, with the legacy clip as the final video option.
+- Reveal the interface near the end and keep the same video element on its last frame. Fall back to the treatment photo when there is no playable source. Added the Persian team section and navigation, using the clinic image pending portraits and biographies.
+- Pending: the replacement video is not in this checkout. No playback review, build or automated tests were run.

@@ -1,3 +1,4 @@
+import Doctors from "@/components/doctors";
 import Hero from "@/components/hero";
 import ClinicWelcome from "@/components/clinic-welcome";
 import localFont from "next/font/local";
@@ -12,6 +13,7 @@ export default function Home() {
   return (
     <main id="main" className={estedad.className}>
       <Hero />
+      <Doctors />
       <ClinicWelcome />
     </main>
   );

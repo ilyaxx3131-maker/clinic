@@ -6,7 +6,7 @@
 .inner { width: min(1080px, calc(100% - 112px)); margin-inline: auto; }
 .introduction { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; }
 .kicker { font-size: 10px; color: #746e64; margin-bottom: 12px; }
-.introduction h1 { font-size: clamp(26px, 2.6vw, 34px); font-weight: 450; line-height: 1.8; letter-spacing: -.6px; }
+.introduction h2 { font-size: clamp(26px, 2.6vw, 34px); font-weight: 450; line-height: 1.8; letter-spacing: -.6px; }
 .copy > p { font-size: 12px; line-height: 2.3; color: #70695f; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; margin-top: 23px; }
 .booking { display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 46px; padding: 11px 18px; border-radius: 9px; background: #49433b; color: #fffaf2; font-size: 11px; transition: background .25s, transform .25s; }
@@ -46,7 +46,7 @@
 }
 @media (max-width: 600px) {
   .welcome { padding-top: 22px; padding-bottom: 30px; }
-  .introduction h1 { font-size: clamp(24px, 6.5vw, 28px); }
+  .introduction h2 { font-size: clamp(24px, 6.5vw, 28px); }
   .kicker { font-size: 9px; margin-bottom: 7px; }
   .copy > p { font-size: 11px; line-height: 2.25; }
   .actions { margin-top: 20px; gap: 24px; }

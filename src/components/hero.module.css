@@ -1,10 +1,11 @@
 .hero {
   --hero-cream: #fff8ec;
-  --hero-champagne: #e8cda7;
+  --hero-champagne: #ffe4bb;
   --hero-gutter: clamp(24px, 5vw, 72px);
   --reveal-ease: cubic-bezier(.22, 1, .36, 1);
   position: relative;
   isolation: isolate;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -12,24 +13,21 @@
   background: #35281e;
 }
 
-.scenery, .video, .shade {
+.scenery, .video {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-
 .scenery { z-index: -2; }
-.intro {
-  position: fixed;
-  inset: 0;
+.video {
   z-index: -1;
-  overflow: hidden;
-  transition: opacity 1.5s ease-in-out, visibility 0s linear 1.5s;
+  width: 100%;
+  height: 100%;
+  transition: opacity .32s ease-out;
 }
-.intro[data-active="false"] { opacity: 0; visibility: hidden; pointer-events: none; }
-.intro[hidden], .hero:fullscreen .fullscreenControl { display: none; }
-.video { width: 100%; height: 100%; }
-.still, .video { object-fit: cover; object-position: center; }
+.video[data-loading="true"], .hero:has(.video:not([hidden])) .scenery { opacity: 0; }
+.video[hidden] { display: none; }
+.scenery img, .video { object-fit: cover; object-position: center; }
 .interface {
   pointer-events: none;
   position: relative;
@@ -41,17 +39,22 @@
 }
 .interface a, .interface button, .interface nav { pointer-events: auto; }
 .interface[data-revealed="false"] { visibility: hidden; }
-.shade {
-  z-index: -1;
-  background: transparent;
+.copy, .navigation, .heroFooter, .headerAppointment {
+  text-shadow: 0 1px 3px #24170de0, 0 2px 14px #2b1d13a1;
 }
-
-.interface[data-revealed="true"] .shade { animation: fade-in 1.35s .12s ease-in-out both; }
+.copy { position: relative; isolation: isolate; }
+.copy::before {
+  content: "";
+  position: absolute;
+  inset: -18% -10%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #42271335, transparent 72%);
+}
+.interface[data-revealed="true"] .copy::before { animation: fade-in 1.25s ease both; }
 .interface[data-revealed="true"] .header { animation: reveal-content .95s .42s var(--reveal-ease) backwards; }
 .interface[data-revealed="true"] .eyebrow { animation: reveal-content .95s .5s var(--reveal-ease) backwards; }
 .interface[data-revealed="true"] h1 { animation: reveal-content 1.05s .6s var(--reveal-ease) backwards; }
 .interface[data-revealed="true"] .description { animation: reveal-content .95s .73s var(--reveal-ease) backwards; }
-.interface[data-revealed="true"] .actions { animation: reveal-content .95s .83s var(--reveal-ease) backwards; }
 .interface[data-revealed="true"] .heroFooter { animation: fade-in .85s .95s ease backwards; }
 
 @keyframes fade-in {
@@ -120,26 +123,6 @@
 .copy h1 { font-size: clamp(35px, 3.65vw, 61px); font-weight: 450; line-height: 1.65; margin-block: 26px 22px; }
 .copy h1 span { display: block; color: var(--hero-champagne); }
 .description { max-width: 35ch; font-size: 14px; line-height: 2; }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 15px 26px; margin-top: 40px; }
-.primaryAction, .galleryAction, .explore {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-size: 13px;
-}
-.primaryAction {
-  gap: 16px;
-  padding: 6px 17px 6px 6px;
-  border-radius: 100px;
-  background: var(--hero-champagne);
-  color: #35281e;
-  transition: background .2s;
-}
-.primaryAction .buttonIcon { width: 38px; height: 38px; background: #35281e; color: var(--hero-cream); }
-.primaryAction:hover { background: var(--hero-cream); }
-.galleryAction { text-decoration: underline; text-underline-offset: 6px; }
-.galleryAction svg { width: 17px; color: var(--hero-champagne); }
 .heroFooter {
   display: flex;
   align-items: center;
@@ -154,15 +137,6 @@
 .heroFooter p { color: var(--hero-champagne); }
 .heroFooter > span { font-family: Arial, sans-serif; }
 .heroFooter b { margin-inline: 6px; font-weight: 400; }
-.explore span {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgb(255 248 236 / 62%);
-  border-radius: 50%;
-}
-.explore:hover, .galleryAction:hover { color: var(--hero-champagne); }
 .introControls {
   position: absolute;
   top: calc(16px + env(safe-area-inset-top));
@@ -171,10 +145,10 @@
   display: flex;
   gap: 8px;
 }
-.introControls:hover, .introControls:focus-within { opacity: 1; pointer-events: auto; }
+.hero:hover .introControls, .introControls:focus-within { opacity: 1; pointer-events: auto; }
 .skipIntro { padding-inline: 14px; font-size: 12px; }
 .motionControl { width: 44px; }
-.motionControl svg, .explore svg {
+.motionControl svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -229,28 +203,25 @@
   .brand { width: 125px; }
   .headerAppointment { display: none; }
   .content { align-items: end; padding-block: 44px 25px; }
-  .shade {
-    background:
-      linear-gradient(0deg, rgb(35 27 21 / 42%), rgb(35 27 21 / 28%) 22%, rgb(35 27 21 / 8%) 65%, transparent 82%),
-      linear-gradient(180deg, rgb(35 27 21 / 32%), transparent 27%);
-  }
   .copy h1 { margin-block: 13px; font-size: clamp(29px, 8.5vw, 42px); }
   .description { font-size: 13px; }
-  .actions { margin-top: 20px; gap: 8px 18px; }
   .heroFooter { display: none; }
-  .heroFooter p, .heroFooter > span { display: none; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :global(html):has(.hero) { scrollbar-gutter: stable; }
-  :global(html):has(.intro[data-active="true"]) { overflow: hidden; }
-  .hero:has(.intro[data-active="true"]) ~ * { visibility: hidden; }
-}
+.hero:fullscreen .expand { display: none; }
+.hero:fullscreen { height: 100%; overflow-y: auto; }
+.introControls { z-index: 2; transition: opacity .3s; }
 
+@media (hover: none) { .introControls { opacity: .85; } }
+@media (max-height: 500px) and (orientation: landscape) {
+  .header { min-height: 64px; }
+  .content { padding-block: 10px 24px; }
+  .copy h1 { font-size: 30px; margin-block: 6px; }
+  .heroFooter { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .intro { display: none; }
-  .interface[data-revealed="false"] { visibility: visible; }
-  .hero .interface[data-revealed="true"] * { animation: none; }
+  .hero .interface[data-revealed="true"] *,
+  .hero .interface[data-revealed="true"] .copy::before { animation: none; }
   .hero * { transition: none; }
+  .introControls { display: none; }
 }
-
