@@ -153,6 +153,39 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The shell push returned HTTP 403 because Windows Git authenticates as Iliyaxx31. The connected GitHub app authenticates as the requested repository owner ilyaxx3131-maker and reports push/admin permission. Delivery therefore uses the connector Git blob/tree/commit/ref tools, with a tree-hash comparison and a non-forced expected-SHA ref update. Retain local preparation commits on local-delivery-history-20261113 and synchronize main to the verified remote delivery commit. Documented this route in agent.md; do not report success until remote verification passes.
 - Feedback reporting pass: no qualifying Next.js framework issues observed during this documentation/publication request.
 
+### 2026-12-10 - Cinematic Kling introduction
+
+- User specified a full-screen, single-take introduction across desktop and mobile, with Farsi RTL and a warm beige, cream, brown, and champagne palette. Use real clinic references. The shot begins at reception, veers left toward the black-framed glass door, passes through as it swings inward, continues straight briefly, then turns left and stops at the dental unit. Keep the final composition as the background, with no replay or visible jump.
+- Completed: kept the existing full-screen video layout and site styling. The player holds its decoded final frame and guards against replay through its pause control. An optional exported end frame provides a matching still for reduced motion or unavailable playback. When no end frame is supplied, use the existing treatment room photo. README documents the asset paths and the Kling camera prompt.
+- Pending media: the actual Kling MP4 and matching frame exports have not been supplied.
+- Verification: full-project ESLint and the webpack production build passed. Turbopack was blocked when Windows denied access to start its loader subprocess. The production preview returned HTTP 200, set Farsi RTL, served the treatment photo, and omitted the video element with the MP4 absent. The actual shot and final-frame continuity still need verification with the exported clip.
+- Feedback reporting pass: no qualifying framework issue retained. The default build failure was an environment process-access denial, and the webpack production build succeeded.
+
+### 2026-12-11 - User-supplied Kling clip and hero reveal
+
+- User supplied the finished Kling clip, the final treatment room photograph, and the Persian hero mockup. On page load, play the clip once and transition continuously to the supplied still while revealing the interface.
+- Completed: installed the original MP4 and extracted a matching first-frame poster. Compared the decoded last frame with the supplied still and normalized the still to the clip's 1920 × 1080 dimensions so both share the same cover crop. The video dissolves into the photograph as the warm gradient and interface appear. Reduced motion, unsupported playback, startup timeout, and the skip control all lead to the completed hero.
+- Recreated the reference's left logo, RTL navigation, Persian headline, champagne appointment button, gallery link, and desktop bottom line. On narrow screens the text sits lower and the header uses the existing mobile navigation. The existing clinic sections and their link destinations remain available.
+- Follow-up requirement: fill the viewport throughout the intro, exit fullscreen when playback is finished, preserve more detail in the final photo, and allow the hero to settle gradually.
+- Completed: the intro is now a fixed viewport overlay with scroll lock. Supported browsers expose an explicit native fullscreen button because the Fullscreen API requires a user gesture. The intro exits its own native fullscreen on completion or skip before beginning the dissolve. The 1.15-second dissolve and staggered interface reveal use the same fixed crop. Re-encoded the supplied still from its source as a full-size, lossless WebP and serve it directly without Next.js recompression.
+- Verification: full-project ESLint and webpack production build passed. The preview on port 3003 served the Persian RTL page, byte-identical lossless WebP, and a valid MP4 range response. A mocked playback check exercised the native fullscreen request and exit, skip, and hero reveal. Live browser visual verification is pending because the browser connection was unavailable.
+- Feedback reporting pass: no qualifying Next.js framework issues observed.
+
+### 2026-12-11 - Lighter hero and continuous reveal
+
+- Lightened the right and lower shading. Removed the hero action row and bottom scroll link. Intro controls appear at the top on hover or keyboard focus.
+- The interface starts appearing over the moving video during its final 1.25 seconds. The last video frame stays visible until the still is decoded, then dissolves over 1.5 seconds. Native fullscreen includes the interface.
+- ESLint, production build, HTTP checks and simulated playback checks passed, including reveal before the ended event and native fullscreen exit. Visual timing has not been verified live. No Next.js feedback candidates.
+
+### 2026-12-11 - End-of-video hitch
+
+- The previous dissolve started after playback stopped. Decode the still during playback and blend the video into it with a smooth curve driven by its playback clock. The still is fully visible 120 milliseconds before the end. Reserve scrollbar space when the intro releases scrolling.
+- Sampled the final 29 frames at four-frame intervals and confirmed diminishing movement. ESLint, production build, HTTP checks and simulated playback checks passed, including zero video opacity before the ended event. Live visual playback was not verified. No framework feedback candidates.
+
+### 2026-12-11 - Daha aydınlık son görüntü
+
+- Kullanıcı son bölümün hâlâ fazla karanlık olduğunu belirtti. Masaüstü sağ/üst/alt gölgeleri ve mobil üst/alt gölgeleri belirgin ölçüde azaltıldı. Son karedeki oda ve klinik ayrıntıları daha aydınlık görünür.
+
 <!-- BEGIN:nextjs-agent-feedback -->
 
 ## Report Next.js feedback
@@ -173,3 +206,16 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+### 2026-12-11 - Referans kareyle ayni son arka plan
+
+- Kullanici, arayuz ortaya cikarken arka plandaki tedavi odasi karesinin paylastigi referansla ayni kalmasini istedi. Mevcut `public/videos/clinic-intro-end.webp` 1920 x 1080 olarak referanstaki ayni oda ve kadraji kullaniyor; gorsel dosyasini degistirmedim.
+- Arayuz katmanindaki sag, ust ve alt koyu gradyanlari kaldirdim. Boylece tasarim son kareye geldiginde foto kararmadan gorunur; foto/video erimesi ve arayuz giris animasyonu mevcut yumusak zamanlamasini korur.
+- Dogrulama: kaynak foto ile kullanilan son kare gorsel olarak karsilastirildi. Test veya build calistirilmadi.
+
+### 2026-12-16 - Hero still and navigation hover
+
+- Request: quieter navigation hover and less pixelation in the final hero image.
+- Desktop landscape uses the existing 1916 x 1080 lossless heroVideo-end.webp instead of the recompressed 2874 x 1620 upscale. Compact views keep the smaller WebP. The original photograph has different framing and was not substituted.
+- Hover uses a centered 1em champagne line. Keyboard focus and reduced motion remain available.
+- Compared chair crops and inspected the page in the in-app browser. At 1440 x 900 the selected source was heroVideo-end.webp and the hover line appeared under the services link. At 319 x 732 the compact image loaded.

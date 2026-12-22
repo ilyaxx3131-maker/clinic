@@ -1,17 +1,17 @@
 .welcome {
-  background: #f5f2ea;
-  color: #3f3b35;
+  background: #fbf5ec;
+  color: #382419;
   padding: 44px 0 36px;
 }
 .inner { width: min(1080px, calc(100% - 112px)); margin-inline: auto; }
 .introduction { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; }
 .kicker { font-size: 10px; color: #746e64; margin-bottom: 12px; }
-.introduction h1 { font-size: clamp(26px, 2.6vw, 34px); font-weight: 450; line-height: 1.8; letter-spacing: -.6px; }
+.introduction h2 { font-size: clamp(26px, 2.6vw, 34px); font-weight: 450; line-height: 1.8; letter-spacing: -.6px; }
 .copy > p { font-size: 12px; line-height: 2.3; color: #70695f; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; margin-top: 23px; }
-.booking { display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 46px; padding: 11px 18px; border-radius: 9px; background: #49433b; color: #fffaf2; font-size: 11px; transition: background .25s, transform .25s; }
+.booking { display: inline-flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 46px; padding: 11px 18px; border-radius: 100px; background: #382419; color: #fff4e5; font-size: 13px; transition: background .25s, transform .25s; }
 .booking svg { width: 17px; height: 17px; }
-.booking:hover { background: #62584b; transform: translateY(-2px); }
+.booking:hover { background: #824d24; transform: translateY(-2px); }
 .galleryLink { display: inline-flex; align-items: center; gap: 13px; min-height: 44px; font-size: 11px; }
 .galleryLink span { font: 19px Arial, sans-serif; }
 .galleryLink:hover { text-decoration: underline; text-underline-offset: 6px; }
@@ -46,7 +46,7 @@
 }
 @media (max-width: 600px) {
   .welcome { padding-top: 22px; padding-bottom: 30px; }
-  .introduction h1 { font-size: clamp(24px, 6.5vw, 28px); }
+  .introduction h2 { font-size: clamp(24px, 6.5vw, 28px); }
   .kicker { font-size: 9px; margin-bottom: 7px; }
   .copy > p { font-size: 11px; line-height: 2.25; }
   .actions { margin-top: 20px; gap: 24px; }

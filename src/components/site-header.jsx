@@ -15,7 +15,7 @@ export default function SiteHeader() {
   return (
     <header className={styles.header}>
       <a className={styles.brand} href="#home" aria-label="کلینیک دکتر کرد، صفحه اصلی">
-        <Image src="/images/logo.png" alt="Dr. Kord dental clinic" width={170} height={51} preload />
+        <Image src="/images/logo.png" alt="Dr. Kord Dental Clinic" width={985} height={298} unoptimized loading="eager" />
       </a>
       <nav className={styles.navigation} aria-label="منوی اصلی">
         {links.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
@@ -23,9 +23,9 @@ export default function SiteHeader() {
       <div className={styles.headerActions}>
         <a className={styles.headerAppointment} href="#contact">
           <span>هماهنگی نوبت</span>
-          <span className={styles.buttonIcon}><Icon /></span>
+          <span className={styles.buttonIcon}><Icon name="calendar" /></span>
         </a>
-        <MobileMenu links={links} />
+        <MobileMenu links={[...links, { href: "#doctors", label: "دندانپزشکان" }]} />
       </div>
     </header>
   );

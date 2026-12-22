@@ -1,11 +1,11 @@
-import localFont from "next/font/local";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 
-const vazirmatn = localFont({
-  src: "../../public/fonts/vazirmatn.woff2",
-  variable: "--font-vazirmatn",
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  variable: "--font-ibm-plex-sans-arabic",
   display: "swap",
-  weight: "100 900",
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata = {
@@ -14,5 +14,5 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="fa" dir="rtl" className={vazirmatn.variable}><body>{children}</body></html>;
+  return <html lang="fa" dir="rtl" className={ibmPlexSansArabic.variable}><body>{children}</body></html>;
 }
