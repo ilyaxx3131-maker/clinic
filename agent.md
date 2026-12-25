@@ -1,6 +1,8 @@
 # Dr. Kord Clinic — Proje geçmişi ve geliştirme notları
 
-Son güncelleme: 13 Kasım 2026.
+Son güncelleme 25 Aralık 2026.
+
+Güncel uygulama ve doğrulama durumu için [AGENTS.md](AGENTS.md) içindeki 25 Aralık kaydına bakın. Aşağıdaki eski kayıtlar tasarımın geçmişini anlatır.
 
 Bu dosya, birlikte izlediğimiz yolu ve kararların neden değiştiğini anlatır. Bir tasarımın burada anılması, hâlâ kullanıldığı veya kullanıcı tarafından beğenildiği anlamına gelmez. En son uygulanan sürüm aşağıda ayrıca açıklanmıştır. Tarihli teknik çalışma günlüğü ve ajan talimatları `AGENTS.md` dosyasında korunur.
 
@@ -272,3 +274,29 @@ WebP dosyaları hazır olarak depodadır; uygulamayı çalıştırmak için foto
 - Teslim yolu olarak bağlı GitHub uygulamasının Git nesne API'si kullanılır: dosyalar blob olarak aktarılır, oluşan tree SHA yerel commit'in tree SHA'sı ile karşılaştırılır, uzak başlangıç commit'ini ebeveyn alan teslim commit'i oluşturulur ve `main` dalı beklenen eski SHA kontrolüyle fast-forward ilerletilir. Force push kullanılmaz.
 - Yerel hazırlık/merge commit'leri `local-delivery-history-20261113` dalında saklanır. GitHub'a gönderilen ağaç doğrulandıktan sonra yerel `main`, uzak `main` dalını izleyecek şekilde açılır. Böylece hazırlık geçmişi de kaybolmaz.
 - Sonuç uzak `main` ve yerel HEAD/tree karşılaştırılarak doğrulanır. Bu kayıt aktarım öncesinde commit'e eklenmiştir; gönderimin başarı durumu son kullanıcı mesajında belirtilir.
+
+
+### 2026-12-25 — Mobil açılış, renkler ve ziyaretçi akışı
+
+#### Ne değişti ve neden?
+
+- Dr. Kord Dental Clinic, Amol için öncelik Farsça ve RTL. Ziyaretçi tedaviyi, hekimi veya iletişim bilgilerini ararken videoyu beklemek zorunda kalmamalı. Üst menüdeki deneme amaçlı randevu düğmesini kaldırdık. Hero içindeki ana işlem «خدمات ما» ile hizmetlere, ikinci bağlantı «آشنایی با پزشکان» ile hekimlere götürüyor. İletişim bağlantısı menüde kalıyor. Çevrimiçi randevu sistemi yok.
+- Başlığı kısa tuttuk. Alt metin, çocuk ve yetişkinlerin klinik bünyesindeki ameliyathanede anestezi altında tedavi olabilmesi hakkında bilgi veriyor. Özellikle diş tedavisinden çekinen aileler için önemli. Tedavi uygunluğu veya sonuç garantisi veren ifadeler kullanılmamalı.
+- Klinik ışığıyla uyum için petrol yeşilinden espresso (#36271F), ceviz (#785740), şampanya (#F4D5AA) ve kırık beyaza (#FFFAF3) geçtik. Masaüstünde sağ tarafta, telefonda metnin alt kısmında kademeli gölge var. Fotoğrafın aydınlık tarafını koru. Estedad başlık ve menüde, IBM Plex Sans Arabic genel içerikte kullanılıyor.
+
+#### Video ve kadraj
+
+- Masaüstü kaynağı `public/videos/heroVideo.mp4`. Paylaşılan `heroVideo(2).mp4` ile aynı. 1920×1080, 24 fps, 145 kare. Dar dikey ekranlarda (en fazla 600 CSS pikseli) `hero-mobile-1929.mp4` seçiliyor. Geniş ve yatay ekranlarda yatay çekim korunuyor.
+- Yatay görüntüyü hareketli kırpma denemesinde resepsiyon ve kapı aynı anda kadraja sığmadı. İlk Kling denemesi de seçilmedi. Son seçim, kullanıcının paylaştığı `kling_20261225_VIDEO_Create_a_p_1929_0.mp4` dosyasından elde edilen dikey sürüm. Kling 4.0 Omni-Ref için masaüstü videosu hareket referansıydı. Dört görsel sırasıyla resepsiyonu, açık siyah kapıyı, koridoru ve tedavi koltuğunu gösteriyordu. Amaç ortamı ve ışığı korumak.
+- Çekim tek plan hissi vermeli. Resepsiyondan sola yönel, içeri açılan siyah camlı kapıdan geç, doğrudan sola dönmeden ilerle. Karşıdaki krem kapı kapalı kalır. Soldaki kolonu geçince yumuşakça sola dön, koltuğa yaklaş ve son karede tamamen dur. Yeni üretim gerekirse önce referansları, ayarları ve ücretli işlemi kullanıcıyla netleştir.
+- Mobil çıktı 1080×1920, 24 fps, yaklaşık 6,04 saniye. H.264, sessiz, hızlı başlangıç için MP4 indeks bilgisi dosyanın başında. Web sürümü 3.930.675 bayt. Kaynağın kadrajı korunuyor. Başlangıç ve bitiş WebP görsellerini daima kullanılan MP4 dosyasından çıkar. Masaüstü son karesini yeniledikten sonra `node scripts/prepare-hero.cjs` ile 1x ve 2x türevlerini üret ve sürüm anahtarını yenile.
+- Video tek kez oynar. Son 0,62 saniyede arayüz görünmeye başlar. Son fotoğraf çözümlenmeden videoyu gizleme. Ekran yönü değişirse giriş tekrarlanmaz. Hareket azaltma tercihi, atlama ve duraklatma korunur.
+
+
+#### Planlar
+
+
+- Ana sayfada on hizmeti uzun bir listeye dönüştürmeden özetle. Ayrı bir hizmetler dizini ve SEO odaklı detay sayfaları planlanıyor. Kullanıcının ilettiği başlıklar kanal tedavisi, protez, ortodonti, beyazlatma, diş taşı temizliği, yetişkinlerde ve çocuklarda ayrı ayrı anestezi altında diş tedavisi, kompozit veneer, çocuk diş hekimliği ve implant. Yayın öncesinde Farsça hizmet adlarını klinikle doğrula.
+- Yaklaşık on hekim için fotoğraflı kısa kartlar ve dinamik profil sayfaları planlanıyor. Profilde eğitim, uzmanlık, deneyim ve hizmetler yer alacak. Klinik sahibi Dr. Kord için daha kapsamlı tanıtım ve kısa bir oda görüntüsü düşünüldü. Kullanıcı anestezi uzmanı olduğunu belirtti. Mevcut örnek profildeki unvanı ve diğer mesleki bilgileri yayımdan önce doğrula.
+- İletişim bölümünde harita, doğrulanmış adres, telefon ve Instagram planlanıyor. Klinik fotoğraflarını ilgili içeriğe dengeli dağıt. Blog elle güncellenecek, veritabanı planlanmıyor. Amol için yerel SEO, özgün sayfa başlıkları ve açıklamalar önemli. Öncelik Farsça, İngilizce ve Arapça daha sonra değerlendirilebilir.
+- Öncesi/sonrası galerisi, 3D sunum ve bakım içerikleri ileriki aşamalara bırakıldı. Bunlar mevcut sürümde tamamlanan özellikler arasında sayılmamalı.

@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import styles from "./hero.module.css";
 
-export default function HeroVideo({ src, poster, hasMatchingStill, children }) {
+export default function HeroVideo({ src, poster, phone, hasMatchingStill, children }) {
   const stageRef = useRef(null);
   const videoRef = useRef(null);
   const finishing = useRef(false);
@@ -12,6 +13,9 @@ export default function HeroVideo({ src, poster, hasMatchingStill, children }) {
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [stillReady, setStillReady] = useState(false);
   const revealed = !src || playback === "ended" || playback === "unavailable";
+
+  const prepareStill = hasMatchingStill && (nearEnd || playback === "ended");
+  const needsTap = playback === "blocked";
 
   const finishIntro = useCallback(async (outcome) => {
     if (finishing.current) return;
@@ -26,7 +30,18 @@ export default function HeroVideo({ src, poster, hasMatchingStill, children }) {
     setPlayback(outcome);
   }, []);
 
+  const handlePlayError = useCallback((error) => {
+    if (finishing.current) return;
+    if (error.name === "NotAllowedError" || error.name === "AbortError") {
+      setPlayback("blocked");
+    } else {
+      finishIntro("unavailable");
+    }
+  }, [finishIntro]);
+
   useEffect(() => {
+    const phoneScreen = window.matchMedia(phone.media);
+    const changeFormat = () => finishIntro("unavailable");
     if (!src) return;
     const video = videoRef.current;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,7 +61,7 @@ export default function HeroVideo({ src, poster, hasMatchingStill, children }) {
       if (!active || finishing.current) return;
       // Reveal the interface over the moving shot and hold its decoded final frame.
       const remaining = video.duration - (metadata?.mediaTime ?? video.currentTime);
-      if (remaining <= 1.15) {
+      if (remaining <= 0.62) {
         setNearEnd(true);
         return;
       }
@@ -67,28 +82,34 @@ export default function HeroVideo({ src, poster, hasMatchingStill, children }) {
       video.play().then(() => {
         if (active && !finishing.current && !video.paused) setPlayback("playing");
       }).catch((error) => {
-        if (active && error.name !== "AbortError") finishIntro("unavailable");
+        if (active) handlePlayError(error);
       });
     });
 
+    phoneScreen.addEventListener("change", changeFormat);
     preference.addEventListener("change", skipMotion);
     return () => {
       active = false;
       window.cancelAnimationFrame(startupFrame);
       if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(frameId);
       else window.cancelAnimationFrame(frameId);
+      phoneScreen.removeEventListener("change", changeFormat);
       preference.removeEventListener("change", skipMotion);
     };
-  }, [src, finishIntro]);
+  }, [src, phone.media, finishIntro, handlePlayError]);
 
   useEffect(() => {
-    if (!src || playback !== "loading") return;
-    const timeout = window.setTimeout(() => finishIntro("unavailable"), 8000);
+    if (!src || (playback !== "loading" && playback !== "buffering")) return;
+    const timeout = window.setTimeout(() => {
+      if (finishing.current) return;
+      if (videoRef.current?.paused) setPlayback("blocked");
+      else finishIntro("unavailable");
+    }, 15000);
     return () => window.clearTimeout(timeout);
   }, [src, playback, finishIntro]);
 
   useEffect(() => {
-    if (playback !== "ended" || !hasMatchingStill) return;
+    if (!prepareStill) return;
     const photo = stageRef.current?.parentElement?.querySelector("[data-final-photo]");
     if (!photo) return;
 
@@ -99,15 +120,15 @@ export default function HeroVideo({ src, poster, hasMatchingStill, children }) {
       // The decoded video frame remains visible if the photo cannot load.
     });
     return () => { active = false; };
-  }, [playback, hasMatchingStill]);
+  }, [prepareStill]);
 
   function togglePlayback() {
     const video = videoRef.current;
     if (video.ended || finishing.current) return;
-    if (video.paused) {
-      video.play().catch((error) => {
-        if (error.name !== "AbortError") finishIntro("unavailable");
-      });
+    if (video.paused || needsTap) {
+      video.muted = true;
+      if (needsTap) setPlayback("loading");
+      video.play().catch(handlePlayError);
     } else {
       video.pause();
     }
@@ -133,14 +154,12 @@ export default function HeroVideo({ src, poster, hasMatchingStill, children }) {
           ref={stageRef}
           className={styles.intro}
           data-active={!revealed}
-          data-still-ready={stillReady}
+          data-still-ready={playback === "ended" && stillReady}
           hidden={playback === "unavailable"}
         >
           <video
             ref={videoRef}
             className={styles.video}
-            src={src}
-            poster={poster}
             autoPlay
             muted
             playsInline
@@ -149,12 +168,34 @@ export default function HeroVideo({ src, poster, hasMatchingStill, children }) {
             onPlaying={() => {
               if (!finishing.current) setPlayback("playing");
             }}
-            onPause={() => setPlayback((state) => state === "playing" ? "paused" : state)}
+            onWaiting={() => setPlayback((state) => state === "playing" ? "buffering" : state)}
+            onPause={(event) => {
+              if (!finishing.current && !event.currentTarget.ended) {
+                setPlayback(event.currentTarget.currentTime > 0 ? "paused" : "blocked");
+              }
+            }}
             onEnded={() => finishIntro("ended")}
             onError={() => finishIntro("unavailable")}
-          />
+          >
+            <source media={phone.media} src={phone.src} type="video/mp4" />
+            <source src={src} type="video/mp4" onError={() => finishIntro("unavailable")} />
+          </video>
+          {(playback === "loading" || needsTap) && (
+            <picture>
+              <source media={phone.media} srcSet={phone.poster} type="image/webp" />
+              <Image className={styles.still} src={poster} alt="" fill unoptimized loading="eager" fetchPriority="high" />
+            </picture>
+          )}
+          {needsTap && (
+            <button type="button" className={styles.startIntro} onClick={togglePlayback}>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path fill="currentColor" d="M5 3v14l12-7z" />
+              </svg>
+              پخش ویدیو
+            </button>
+          )}
           {!revealed && (
-            <div className={styles.introControls}>
+            <div className={styles.introControls} data-visible={needsTap || playback === "paused"}>
               <button type="button" className={styles.skipIntro} onClick={() => finishIntro("unavailable")}>
                 رد کردن ویدیو
               </button>

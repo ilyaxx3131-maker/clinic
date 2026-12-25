@@ -16,7 +16,15 @@ const estedad = localFont({
 
 const introVideo = "/videos/heroVideo.mp4";
 const introPoster = "/videos/heroVideo-poster.webp";
-const compactEndFrame = "/videos/heroVideo-end-clean.webp";
+const phone = {
+  media: "(max-width: 600px) and (orientation: portrait)",
+  src: "/videos/hero-mobile-1929.mp4",
+  poster: "/videos/hero-mobile-1929-poster.webp",
+  still: "/videos/hero-mobile-1929-end.webp",
+};
+function versioned(asset) {
+  return `${asset}?v=f71bc48227`;
+}
 const losslessEndFrame = "/videos/heroVideo-end.webp";
 
 function hasPublicFile(asset) {
@@ -25,20 +33,17 @@ function hasPublicFile(asset) {
 
 export default function Hero() {
   const hasVideo = hasPublicFile(introVideo);
-  const original = hasPublicFile(losslessEndFrame) ? losslessEndFrame : null;
-  const endFrame = hasPublicFile(compactEndFrame) ? compactEndFrame : original;
+  const endFrame = hasPublicFile(losslessEndFrame) ? versioned(losslessEndFrame) : null;
 
   return (
     <section className={`${styles.hero} ${estedad.variable}`} id="home" aria-labelledby="hero-title">
       <picture className={styles.scenery}>
-        {/* Use the native video frame on desktop without an extra resize or encode. */}
-        {original && endFrame !== original && (
-          <source
-            media="(min-width: 1001px) and (orientation: landscape)"
-            srcSet={original}
-            type="image/webp"
-          />
-        )}
+        <source media={phone.media} srcSet={phone.still} type="image/webp" />
+        <source
+          srcSet="/videos/heroVideo-detail-1x.webp?v=f71bc48227 1920w, /videos/heroVideo-detail-2x.webp?v=f71bc48227 3840w"
+          sizes="(min-aspect-ratio: 16/9) 100vw, 177.78vh"
+          type="image/webp"
+        />
         <Image
           data-final-photo
           className={styles.still}
@@ -47,12 +52,13 @@ export default function Hero() {
           fill
           unoptimized
           loading="eager"
-          fetchPriority={hasVideo ? "low" : "high"}
+          fetchPriority={hasVideo ? "auto" : "high"}
         />
       </picture>
       <HeroVideo
-        src={hasVideo ? introVideo : undefined}
-        poster={hasPublicFile(introPoster) ? introPoster : "/images/reception.webp"}
+        phone={phone}
+        src={hasVideo ? versioned(introVideo) : undefined}
+        poster={hasPublicFile(introPoster) ? versioned(introPoster) : "/images/reception.webp"}
         hasMatchingStill={Boolean(endFrame)}
       >
         <div className={styles.shade} aria-hidden="true" />
@@ -62,14 +68,14 @@ export default function Hero() {
             <p className={styles.eyebrow}>کلینیک دندانپزشکی دکتر کرد</p>
             <h1 id="hero-title">لبخندی زیبا، <span>با <em>خیالی آسوده.</em></span></h1>
             <p className={styles.description}>
-              مراقبت از لبخند شما، با توجه به نیازهای فردی و در محیطی آرام و حرفه‌ای.
+              دندانپزشکی کودکان و بزرگسالان با امکان <strong>درمان تحت بیهوشی</strong> در اتاق عمل اختصاصی کلینیک
             </p>
             <div className={styles.actions}>
-              <a className={styles.primaryAction} href="#contact">
-                هماهنگی نوبت <span className={styles.buttonIcon}><Icon /></span>
+              <a className={styles.primaryAction} href="#care">
+                خدمات ما <span className={styles.buttonIcon}><Icon /></span>
               </a>
-              <a className={styles.galleryAction} href="#gallery">
-                فضای کلینیک <Icon />
+              <a className={styles.doctorsAction} href="#doctors">
+                آشنایی با پزشکان <Icon />
               </a>
             </div>
           </div>

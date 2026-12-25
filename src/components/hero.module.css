@@ -1,7 +1,7 @@
 .hero {
-  --hero-cream: #fffaf5;
-  --hero-champagne: #ead2b1;
-  --hero-ink: #30231c;
+  --hero-cream: var(--ivory);
+  --hero-champagne: var(--champagne);
+  --hero-ink: var(--espresso);
   --hero-gutter: clamp(24px, 3.75vw, 72px);
   --reveal-ease: cubic-bezier(.22, 1, .36, 1);
   position: relative;
@@ -10,17 +10,17 @@
   flex-direction: column;
   min-height: 100dvh;
   color: var(--hero-cream);
-  background: #35281e;
+  background: var(--espresso);
 }
 
-.scenery, .video, .shade {
+.scenery, .intro > picture, .video, .shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  pointer-events: all;
 }
 
 .scenery { display: block; z-index: -2; }
+.intro > picture { z-index: -1; pointer-events: none; }
 .intro {
   position: absolute;
   inset: 0;
@@ -29,7 +29,7 @@
 }
 .intro[data-active="false"] {
   pointer-events: none;
-  transition: opacity .55s ease-in-out;
+  transition: opacity .75s ease-in-out;
 }
 .intro[data-still-ready="true"] { opacity: 0; }
 .intro[hidden], .hero:fullscreen .fullscreenControl { display: none; }
@@ -49,9 +49,9 @@
 .shade {
   z-index: -1;
   background:
-    linear-gradient(270deg, rgb(37 28 23 / 79%), rgb(37 28 23 / 66%) 16%, rgb(37 28 23 / 43%) 30%, rgb(37 28 23 / 13%) 44%, transparent 57%),
-    linear-gradient(180deg, rgb(37 28 23 / 34%), transparent 15%),
-    linear-gradient(0deg, rgb(37 28 23 / 32%), transparent 12%);
+    linear-gradient(270deg, rgb(34 22 15 / 79%), rgb(34 22 15 / 66%) 16%, rgb(34 22 15 / 43%) 30%, rgb(34 22 15 / 13%) 44%, transparent 57%),
+    linear-gradient(180deg, rgb(34 22 15 / 34%), transparent 15%),
+    linear-gradient(0deg, rgb(34 22 15 / 32%), transparent 12%);
 }
 
 .interface[data-revealed="true"] .shade { animation: fade-in 1.2s ease-out both; }
@@ -73,7 +73,7 @@
 
 .header, .copy {
   font-family: var(--font-hero), Tahoma, sans-serif;
-  color: #fff5e7;
+  color: var(--ivory);
 }
 .header {
   --nav-ease: cubic-bezier(.2, .75, .25, 1);
@@ -108,7 +108,7 @@
   font-size: clamp(16px, 1.1vw, 18px);
   font-weight: 500;
   line-height: 1.45;
-  text-shadow: 0 1px 2px rgb(37 28 23 / 60%);
+  text-shadow: 0 1px 2px rgb(34 22 15 / 60%);
   transition: color .2s ease;
 }
 .navigation a::after {
@@ -125,14 +125,14 @@
   transition: scale .24s var(--nav-ease), opacity .18s ease;
 }
 @media (hover: hover) {
-  .navigation a:hover { color: #fffaf5; }
+  .navigation a:hover { color: var(--ivory); }
   .navigation a:hover::after {
     opacity: .85;
     scale: 1;
   }
 }
 
-.headerAppointment, .skipIntro, .motionControl, .menuToggle {
+.skipIntro, .motionControl, .menuToggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -140,29 +140,10 @@
   color: inherit;
   border: 1px solid rgb(255 248 236 / 52%);
   border-radius: 100px;
-  background: rgb(39 27 19 / 60%);
+  background: rgb(46 32 23 / 60%);
   transition: background .2s, border-color .2s;
 }
 
-.headerAppointment {
-  gap: 13px;
-  min-height: 48px;
-  padding: 4px 17px 4px 5px;
-  font-size: clamp(15px, 1vw, 17px);
-  font-weight: 500;
-  line-height: 1.45;
-  background: rgb(37 28 23 / 34%);
-  border-color: rgb(234 210 177 / 52%);
-  transition: background-color .3s var(--nav-ease), border-color .3s ease, color .25s ease;
-}
-.headerAppointment .buttonIcon {
-  width: 37px;
-  height: 37px;
-  transition: background-color .28s ease, color .28s ease;
-}
-.headerAppointment .buttonIcon svg {
-  transition: translate .28s var(--nav-ease);
-}
 .buttonIcon {
   display: grid;
   place-items: center;
@@ -196,9 +177,10 @@
 }
 .copy h1 span { display: block; }
 .copy h1 em { font-style: normal; color: var(--hero-champagne); }
-.description { max-width: 20em; font-size: clamp(14px, 1vw, 17px); line-height: 1.85; }
+.description { max-width: 23em; text-wrap: balance; font-size: clamp(14px, 1vw, 17px); line-height: 1.85; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; margin-top: clamp(22px, 2.7vw, 48px); }
-.primaryAction, .galleryAction, .explore {
+.description strong { color: var(--hero-champagne); font-weight: 600; }
+.primaryAction, .doctorsAction, .explore {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -229,19 +211,19 @@
   }
   .primaryAction .buttonIcon { width: 2.6em; height: 2.6em; }
   .primaryAction .buttonIcon svg { width: 1.15em; height: 1.15em; }
-  .actions .galleryAction { font-size: clamp(14px, .96vw, 16px); font-weight: 450; text-underline-offset: .55em; }
+  .actions .doctorsAction { font-size: clamp(14px, .96vw, 16px); font-weight: 450; text-underline-offset: .55em; }
 }
 .primaryAction:hover { background: var(--hero-cream); }
 .primaryAction:is(:hover, :focus-visible) .buttonIcon svg { translate: -2px 0; }
-.galleryAction {
+.doctorsAction {
   white-space: nowrap;
   text-decoration: underline;
-  text-decoration-color: rgb(234 210 177 / 52%);
+  text-decoration-color: rgb(244 213 170 / 52%);
   text-underline-offset: 6px;
   transition: color .2s ease, text-decoration-color .2s ease;
 }
-.galleryAction:hover { text-decoration-color: currentColor; }
-.galleryAction svg { width: 17px; color: var(--hero-champagne); transform: rotate(180deg); }
+.doctorsAction:hover { text-decoration-color: currentColor; }
+.doctorsAction svg { width: 17px; color: var(--hero-champagne); transform: rotate(180deg); }
 .heroFooter {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -263,13 +245,13 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid rgb(234 210 177 / 58%);
+  border: 1px solid rgb(244 213 170 / 58%);
   border-radius: 50%;
   color: var(--hero-champagne);
   transition: translate .22s ease, border-color .22s ease;
 }
 .explore:is(:hover, :focus-visible) span { translate: 0 2px; border-color: currentColor; }
-.explore:hover, .galleryAction:hover { color: var(--hero-champagne); }
+.explore:hover, .doctorsAction:hover { color: var(--hero-champagne); }
 .introControls {
   position: absolute;
   top: calc(16px + env(safe-area-inset-top));
@@ -278,7 +260,24 @@
   display: flex;
   gap: 8px;
 }
-.introControls:hover, .introControls:focus-within { opacity: 1; pointer-events: auto; }
+.introControls:hover, .introControls:focus-within, .introControls[data-visible="true"] { opacity: 1; pointer-events: auto; }
+@media (hover: none) {
+  .introControls { opacity: 1; }
+}
+.startIntro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-radius: 100px;
+  background: var(--hero-champagne);
+  color: var(--hero-ink);
+  font: inherit;
+}
 .skipIntro { padding-inline: 14px; font-size: 12px; }
 .motionControl { width: 44px; }
 .motionControl svg, .explore svg {
@@ -291,16 +290,8 @@
   stroke-linejoin: round;
 }
 
-.headerAppointment:is(:hover, :focus-visible) {
-  background: rgb(55 40 31 / 56%);
-  border-color: rgb(234 210 177 / 76%);
-}
-.headerAppointment:is(:hover, :focus-visible) .buttonIcon {
-  background: #f0ddc2;
-}
-.headerAppointment:is(:hover, :focus-visible) .buttonIcon svg { translate: 0 -1px; }
 .skipIntro:hover, .motionControl:hover {
-  background: rgb(39 27 19 / 86%);
+  background: rgb(46 32 23 / 86%);
   border-color: var(--hero-cream);
 }
 .hero a:focus-visible, .hero button:focus-visible {
@@ -318,7 +309,7 @@
   .menuToggle { width: 46px; height: 46px; transition: background-color .26s ease, color .26s ease, border-color .26s ease; }
   .menuToggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
     background-color: rgb(55 40 31 / 78%);
-    border-color: rgb(234 210 177 / 75%);
+    border-color: rgb(244 213 170 / 75%);
     color: var(--hero-champagne);
   }
   .menuToggle > span { width: 20px; display: flex; flex-direction: column; gap: 7px; }
@@ -336,8 +327,8 @@
     border-radius: 16px;
     padding: 8px 20px;
     background: #f5f2ea;
-    color: #35281e;
-    box-shadow: 0 8px 20px rgb(39 27 19 / 14%);
+    color: var(--espresso);
+    box-shadow: 0 8px 20px rgb(46 32 23 / 14%);
   }
   .mobileNavigation:not([hidden]) {
     display: flex;
@@ -371,8 +362,8 @@
   .still, .video { object-position: 39% center; }
   .shade {
     background:
-      linear-gradient(180deg, rgb(37 28 23 / 36%), transparent 17%),
-      linear-gradient(0deg, rgb(37 28 23 / 82%), rgb(37 28 23 / 58%) 27%, transparent 54%);
+      linear-gradient(180deg, rgb(34 22 15 / 36%), transparent 17%),
+      linear-gradient(0deg, rgb(34 22 15 / 88%), rgb(34 22 15 / 69%) 26%, rgb(34 22 15 / 38%) 39%, transparent 56%);
   }
   .content { width: calc(100% - var(--hero-gutter) * 2); align-items: end; padding-block: 20px max(4svh, 24px); }
   .copy { width: min(100%, 440px); }
@@ -380,8 +371,8 @@
   .heroFooter { display: none; }
 }
 @media (max-width: 600px) {
+  .still, .video { object-position: center; }
   .brand { width: 125px; }
-  .headerAppointment { display: none; }
   .copy h1 { margin-block: 13px; font-size: clamp(27px, 7.7vw, 38px); }
   .description { font-size: clamp(13px, 3.5vw, 15px); }
   .actions { margin-top: 17px; gap: 8px 18px; }
@@ -412,6 +403,5 @@
   .interface[data-revealed="false"] { visibility: visible; }
   .hero .interface[data-revealed="true"] * { animation: none; }
   .navigation a::after { transition: none; }
-  .headerAppointment:is(:hover, :focus-visible) .buttonIcon svg { translate: none; }
   .hero * { transition: none; }
 }

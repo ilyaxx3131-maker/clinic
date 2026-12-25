@@ -219,3 +219,34 @@ Before the final response, run one reporting pass. If candidates remain, from th
 - Desktop landscape uses the existing 1916 x 1080 lossless heroVideo-end.webp instead of the recompressed 2874 x 1620 upscale. Compact views keep the smaller WebP. The original photograph has different framing and was not substituted.
 - Hover uses a centered 1em champagne line. Keyboard focus and reduced motion remain available.
 - Compared chair crops and inspected the page in the in-app browser. At 1440 x 900 the selected source was heroVideo-end.webp and the hover line appeared under the services link. At 319 x 732 the compact image loaded.
+
+
+### 2026-12-25 — Mobil açılış, renkler ve ziyaretçi akışı
+
+#### Ne değişti ve neden?
+
+- Dr. Kord Dental Clinic, Amol için öncelik Farsça ve RTL. Ziyaretçi tedaviyi, hekimi veya iletişim bilgilerini ararken videoyu beklemek zorunda kalmamalı. Üst menüdeki deneme amaçlı randevu düğmesini kaldırdık. Hero içindeki ana işlem «خدمات ما» ile hizmetlere, ikinci bağlantı «آشنایی با پزشکان» ile hekimlere götürüyor. İletişim bağlantısı menüde kalıyor. Çevrimiçi randevu sistemi yok.
+- Başlığı kısa tuttuk. Alt metin, çocuk ve yetişkinlerin klinik bünyesindeki ameliyathanede anestezi altında tedavi olabilmesi hakkında bilgi veriyor. Özellikle diş tedavisinden çekinen aileler için önemli. Tedavi uygunluğu veya sonuç garantisi veren ifadeler kullanılmamalı.
+- Klinik ışığıyla uyum için petrol yeşilinden espresso (#36271F), ceviz (#785740), şampanya (#F4D5AA) ve kırık beyaza (#FFFAF3) geçtik. Masaüstünde sağ tarafta, telefonda metnin alt kısmında kademeli gölge var. Fotoğrafın aydınlık tarafını koru. Estedad başlık ve menüde, IBM Plex Sans Arabic genel içerikte kullanılıyor.
+
+#### Video ve kadraj
+
+- Masaüstü kaynağı `public/videos/heroVideo.mp4`. Paylaşılan `heroVideo(2).mp4` ile aynı. 1920×1080, 24 fps, 145 kare. Dar dikey ekranlarda (en fazla 600 CSS pikseli) `hero-mobile-1929.mp4` seçiliyor. Geniş ve yatay ekranlarda yatay çekim korunuyor.
+- Yatay görüntüyü hareketli kırpma denemesinde resepsiyon ve kapı aynı anda kadraja sığmadı. İlk Kling denemesi de seçilmedi. Son seçim, kullanıcının paylaştığı `kling_20261225_VIDEO_Create_a_p_1929_0.mp4` dosyasından elde edilen dikey sürüm. Kling 4.0 Omni-Ref için masaüstü videosu hareket referansıydı. Dört görsel sırasıyla resepsiyonu, açık siyah kapıyı, koridoru ve tedavi koltuğunu gösteriyordu. Amaç ortamı ve ışığı korumak.
+- Çekim tek plan hissi vermeli. Resepsiyondan sola yönel, içeri açılan siyah camlı kapıdan geç, doğrudan sola dönmeden ilerle. Karşıdaki krem kapı kapalı kalır. Soldaki kolonu geçince yumuşakça sola dön, koltuğa yaklaş ve son karede tamamen dur. Yeni üretim gerekirse önce referansları, ayarları ve ücretli işlemi kullanıcıyla netleştir.
+- Mobil çıktı 1080×1920, 24 fps, yaklaşık 6,04 saniye. H.264, sessiz, hızlı başlangıç için MP4 indeks bilgisi dosyanın başında. Web sürümü 3.930.675 bayt. Kaynağın kadrajı korunuyor. Başlangıç ve bitiş WebP görsellerini daima kullanılan MP4 dosyasından çıkar. Masaüstü son karesini yeniledikten sonra `node scripts/prepare-hero.cjs` ile 1x ve 2x türevlerini üret ve sürüm anahtarını yenile.
+- Video tek kez oynar. Son 0,62 saniyede arayüz görünmeye başlar. Son fotoğraf çözümlenmeden videoyu gizleme. Ekran yönü değişirse giriş tekrarlanmaz. Hareket azaltma tercihi, atlama ve duraklatma korunur.
+
+#### Android Chrome sorunu ve kontroller
+
+- Önce dosya büyüklüğünden şüphelendik. Sıkıştırma tek başına sorunu çözmedi. LAN üzerinden testte video sona ulaşmıştı ama React etkinleşmemişti ve ilk fotoğraf videoyu örtüyordu. Next.js geliştirme sunucusu LAN adresinden gelen HMR isteğini engelliyordu.
+- Poster video katmanının arkasına alındı. Dokunmatik ekranda kontroller görünür. Otomatik oynatma reddedilirse «پخش ویدیو» düğmesi gösterilir. Geliştirme sırasında IP değişirse `next.config.mjs` içindeki `allowedDevOrigins` adresini güncelle ve sunucuyu yeniden başlat. Tüm adreslere izin verme.
+- Önceki Windows oturumunda 390×844 ve 1440×900 Chrome testlerinde doğru videonun seçildiği ve son karenin göründüğü doğrulandı. Daha önce yavaş bağlantı, engellenen autoplay, döndürme ve azaltılmış hareket senaryoları da denendi.
+- GitHub aktarımı sırasında Windows çalışma klasörü bağlı değildi. Değişiklikler 814fc73 tabanı, görüşmedeki kod kayıtları ve paylaşılan iki kaynak videodan yeniden hazırlandı. Mobil dosya ve WebP türevleri yeniden kodlandı. Bu aktarımda JSX ayrıştırması ve her iki MP4 dosyasının tam çözümlemesi yapıldı. Tam Next.js derlemesi ve fiziksel Android testi bu kopyada tekrarlanmadı. Yayından önce bağımlılıkları kur, lint ve üretim derlemesini çalıştır, gerçek telefonda açılışı ve son kareyi kontrol et.
+
+#### Sonraki çalışmalar
+
+- Ana sayfada on hizmeti uzun bir listeye dönüştürmeden özetle. Ayrı bir hizmetler dizini ve SEO odaklı detay sayfaları planlanıyor. Kullanıcının ilettiği başlıklar kanal tedavisi, protez, ortodonti, beyazlatma, diş taşı temizliği, yetişkinlerde ve çocuklarda ayrı ayrı anestezi altında diş tedavisi, kompozit veneer, çocuk diş hekimliği ve implant. Yayın öncesinde Farsça hizmet adlarını klinikle doğrula.
+- Yaklaşık on hekim için fotoğraflı kısa kartlar ve dinamik profil sayfaları planlanıyor. Profilde eğitim, uzmanlık, deneyim ve hizmetler yer alacak. Klinik sahibi Dr. Kord için daha kapsamlı tanıtım ve kısa bir oda görüntüsü düşünüldü. Kullanıcı anestezi uzmanı olduğunu belirtti. Mevcut örnek profildeki unvanı ve diğer mesleki bilgileri yayımdan önce doğrula.
+- İletişim bölümünde harita, doğrulanmış adres, telefon ve Instagram planlanıyor. Klinik fotoğraflarını ilgili içeriğe dengeli dağıt. Blog elle güncellenecek, veritabanı planlanmıyor. Amol için yerel SEO, özgün sayfa başlıkları ve açıklamalar önemli. Öncelik Farsça, İngilizce ve Arapça daha sonra değerlendirilebilir.
+- Öncesi/sonrası galerisi, 3D sunum ve bakım içerikleri ileriki aşamalara bırakıldı. Bunlar mevcut sürümde tamamlanan özellikler arasında sayılmamalı.

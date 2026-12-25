@@ -1,13 +1,13 @@
 .team {
-  background: linear-gradient(180deg, #fff4e5, #f8edde 65%, #fbf5ec);
-  color: #382419;
+  background: var(--espresso);
+  color: var(--ivory);
   padding-block: clamp(52px, 7vw, 104px);
 }
 .inner { width: min(1080px, calc(100% - 112px)); margin-inline: auto; }
 .heading { display: flex; align-items: center; gap: 28px; }
 .heading h2 { font-size: clamp(21px, 2.1vw, 30px); letter-spacing: 0; font-weight: 450; }
 .heading span { flex: 1; height: 1px; background: #d7c6ae; }
-.heading small { color: #775f45; font: 10px Arial, sans-serif; letter-spacing: .16em; }
+.heading small { color: var(--champagne); font: 10px Arial, sans-serif; letter-spacing: .16em; }
 .profile {
   display: grid;
   grid-template-columns: 45% 1fr;
@@ -30,10 +30,10 @@
   pointer-events: none;
 }
 .photo img { object-fit: cover; border-radius: inherit; }
-.role { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #795a3a; }
-.role::before { content: ""; height: 1px; width: 30px; background: #b29267; }
+.role { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--champagne); }
+.role::before { content: ""; height: 1px; width: 30px; background: var(--champagne); }
 .details h3 { margin-block: 12px 16px; font-size: clamp(32px, 3.7vw, 52px); font-weight: 420; line-height: 1.65; }
-.bio { color: #675747; font-size: 15px; line-height: 2.25; max-width: 40ch; }
+.bio { color: #f0e2d4; font-size: 15px; line-height: 2.25; max-width: 40ch; }
 .details a {
   display: inline-flex;
   align-items: center;
@@ -47,13 +47,14 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  background: #e9d3b1;
+  color: var(--espresso);
+  background: var(--champagne);
   border-radius: 50%;
   transition: background .3s, transform .3s;
 }
 .details a svg { width: 19px; }
-.details a:hover span { background: #debf91; transform: translateX(-4px); }
-.details a:focus-visible { outline-color: #825932; }
+.details a:hover span { background: var(--ivory); transform: translateX(-4px); }
+.details a:focus-visible { outline-color: var(--champagne); }
 @media (max-width: 800px) {
   .inner { width: calc(100% - 48px); }
 }
