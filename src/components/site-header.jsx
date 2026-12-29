@@ -21,6 +21,13 @@ export default function SiteHeader() {
       </nav>
       <div className={styles.headerActions}>
         <MobileMenu links={[...links, { href: "#doctors", label: "دندانپزشکان" }]} />
+        <label className={styles.panControl}>
+          <input type="checkbox" aria-label="توقف حرکت پس‌زمینه" />
+          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+            <path d="M7 5v10M13 5v10" />
+            <path d="m7 5 8 5-8 5Z" />
+          </svg>
+        </label>
       </div>
     </header>
   );

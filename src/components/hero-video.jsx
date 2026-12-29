@@ -4,29 +4,32 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./hero.module.css";
 
+async function leaveFullscreen(hero) {
+  if (!hero) return;
+  try {
+    if (document.fullscreenElement === hero) await document.exitFullscreen();
+    else if (document.webkitFullscreenElement === hero) await document.webkitExitFullscreen();
+  } catch {
+    // The browser may already be closing fullscreen on rotation or Escape.
+  }
+}
+
 export default function HeroVideo({ src, poster, phone, hasMatchingStill, children }) {
   const stageRef = useRef(null);
   const videoRef = useRef(null);
   const finishing = useRef(false);
   const [playback, setPlayback] = useState("loading");
-  const [nearEnd, setNearEnd] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [stillReady, setStillReady] = useState(false);
   const revealed = !src || playback === "ended" || playback === "unavailable";
 
-  const prepareStill = hasMatchingStill && (nearEnd || playback === "ended");
   const needsTap = playback === "blocked";
 
   const finishIntro = useCallback(async (outcome) => {
     if (finishing.current) return;
     finishing.current = true;
-    const stage = stageRef.current;
     videoRef.current?.pause();
-
-    if (stage && document.fullscreenElement === stage.parentElement) {
-      await document.exitFullscreen().catch(() => {});
-    }
-
+    await leaveFullscreen(stageRef.current?.parentElement);
     setPlayback(outcome);
   }, []);
 
@@ -59,11 +62,13 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
 
     function updateFrame(_, metadata) {
       if (!active || finishing.current) return;
-      // Reveal the interface over the moving shot and hold its decoded final frame.
-      const remaining = video.duration - (metadata?.mediaTime ?? video.currentTime);
-      if (remaining <= 0.62) {
-        setNearEnd(true);
-        return;
+      // Follow the turn into the room on the wide clip, even if playback stalls.
+      const time = metadata?.mediaTime ?? video.currentTime;
+      if (time >= 2.8) {
+        const progress = Math.min(1, (time - 2.8) / 1.8);
+        const eased = progress * progress * (3 - 2 * progress);
+        video.style.setProperty("--room-progress", eased);
+        if (progress === 1) return;
       }
       frameId = video.requestVideoFrameCallback
         ? video.requestVideoFrameCallback(updateFrame)
@@ -73,12 +78,13 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
     video.muted = true;
     // The browser may already have started (or finished) before React hydrates.
     const startupFrame = window.requestAnimationFrame(() => {
+      if (finishing.current) return;
       if (video.ended) {
         finishIntro("ended");
         return;
       }
-      setCanFullscreen(Boolean(document.fullscreenEnabled));
-      updateFrame();
+      setCanFullscreen(Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled));
+      if (!phoneScreen.matches) updateFrame();
       video.play().then(() => {
         if (active && !finishing.current && !video.paused) setPlayback("playing");
       }).catch((error) => {
@@ -109,7 +115,7 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
   }, [src, playback, finishIntro]);
 
   useEffect(() => {
-    if (!prepareStill) return;
+    if (!hasMatchingStill) return;
     const photo = stageRef.current?.parentElement?.querySelector("[data-final-photo]");
     if (!photo) return;
 
@@ -120,14 +126,17 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
       // The decoded video frame remains visible if the photo cannot load.
     });
     return () => { active = false; };
-  }, [prepareStill]);
+  }, [hasMatchingStill]);
 
   function togglePlayback() {
     const video = videoRef.current;
     if (video.ended || finishing.current) return;
     if (video.paused || needsTap) {
       video.muted = true;
-      if (needsTap) setPlayback("loading");
+      if (needsTap) {
+        setPlayback("loading");
+        enterFullscreen();
+      }
       video.play().catch(handlePlayError);
     } else {
       video.pause();
@@ -136,12 +145,11 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
 
   async function enterFullscreen() {
     const stage = stageRef.current?.parentElement;
-    if (!stage?.requestFullscreen || finishing.current) return;
+    if (!stage || finishing.current || document.fullscreenElement || document.webkitFullscreenElement) return;
     try {
-      await stage.requestFullscreen();
-      if (finishing.current && document.fullscreenElement === stage) {
-        await document.exitFullscreen();
-      }
+      if (stage.requestFullscreen) await stage.requestFullscreen({ navigationUI: "hide" });
+      else await stage.webkitRequestFullscreen?.();
+      if (finishing.current) await leaveFullscreen(stage);
     } catch {
       // Continue in the viewport when browser or embedding policy denies fullscreen.
     }
@@ -175,7 +183,10 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
               }
             }}
             onEnded={() => finishIntro("ended")}
-            onError={() => finishIntro("unavailable")}
+            onError={(event) => {
+              // A skipped portrait source can emit an error while the wide clip loads.
+              if (event.target === event.currentTarget) finishIntro("unavailable");
+            }}
           >
             <source media={phone.media} src={phone.src} type="video/mp4" />
             <source src={src} type="video/mp4" onError={() => finishIntro("unavailable")} />
@@ -186,12 +197,15 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
               <Image className={styles.still} src={poster} alt="" fill unoptimized loading="eager" fetchPriority="high" />
             </picture>
           )}
+          {canFullscreen && !revealed && !needsTap && (
+            <button type="button" className={styles.tapFullscreen} aria-hidden="true" tabIndex={-1} onClick={enterFullscreen} />
+          )}
           {needsTap && (
             <button type="button" className={styles.startIntro} onClick={togglePlayback}>
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                 <path fill="currentColor" d="M5 3v14l12-7z" />
               </svg>
-              پخش ویدیو
+              {canFullscreen ? "پخش تمام‌صفحه" : "پخش ویدیو"}
             </button>
           )}
           {!revealed && (
@@ -211,7 +225,7 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
                   </svg>
                 </button>
               )}
-              {canFullscreen && (
+              {canFullscreen && !needsTap && (
                 <button
                   type="button"
                   className={`${styles.motionControl} ${styles.fullscreenControl}`}
@@ -227,7 +241,7 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
           )}
         </div>
       )}
-      <div className={styles.interface} data-revealed={nearEnd || revealed}>
+      <div className={styles.interface} data-revealed={revealed}>
         {children}
       </div>
     </>

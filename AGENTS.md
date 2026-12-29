@@ -250,3 +250,18 @@ Before the final response, run one reporting pass. If candidates remain, from th
 - Yaklaşık on hekim için fotoğraflı kısa kartlar ve dinamik profil sayfaları planlanıyor. Profilde eğitim, uzmanlık, deneyim ve hizmetler yer alacak. Klinik sahibi Dr. Kord için daha kapsamlı tanıtım ve kısa bir oda görüntüsü düşünüldü. Kullanıcı anestezi uzmanı olduğunu belirtti. Mevcut örnek profildeki unvanı ve diğer mesleki bilgileri yayımdan önce doğrula.
 - İletişim bölümünde harita, doğrulanmış adres, telefon ve Instagram planlanıyor. Klinik fotoğraflarını ilgili içeriğe dengeli dağıt. Blog elle güncellenecek, veritabanı planlanmıyor. Amol için yerel SEO, özgün sayfa başlıkları ve açıklamalar önemli. Öncelik Farsça, İngilizce ve Arapça daha sonra değerlendirilebilir.
 - Öncesi/sonrası galerisi, 3D sunum ve bakım içerikleri ileriki aşamalara bırakıldı. Bunlar mevcut sürümde tamamlanan özellikler arasında sayılmamalı.
+
+### 2026-12-29 — Mobil tam ekran ve çocuk ameliyathanesinin kadrajı
+
+- İstek, girişin ekranı doldurması ve bitince normal sayfaya dönmesi. Sol kapı farklı telefon ve tablet oranlarında görünür kalmalı. Önce son kare oturmalı, ardından metinler gelmeli ve yalnız arka plan çok yavaş sola kayarak döngüye girmeli.
+- Plan, mevcut iki çekimin eşleşen son karelerini korumak, tam ekranı kullanıcı dokunuşuyla açmak ve hareket azaltma tercihine uymak.
+- Uygulandı. Giriş katmanı görünür ekranı kaplar, mobilde videoya dokunma veya tam ekran düğmesi desteklenen tarayıcılarda hero bölümünü tam ekrana geçirir. Otomatik oynatma engellenirse oynat düğmesi aynı dokunuşla tam ekranı ister. Bitiş, atlama ve kesintide hero kendi tam ekranından çıkar. Oynatma sırasında arayüz gizli kalır. Tarayıcı kullanıcı etkileşimi olmadan gerçek tam ekranı garanti etmez.
+- Telefonda dikey kaynak sol kenara hizalanır. Geniş çekimde, dar kırpmalarda 2,8–4,6 saniye arasında video saatine bağlı olarak kapıya doğru kadraj ayarlanır. Poster, video ve son kare aynı ölçeği kullanır. Dar ekran veya dokunmatik cihazlarda yazıların gelişini izleyen hareket 2 saniye gecikmeyle başlar. Fon 22 saniyede genişliğin yüzde 3’ü kadar sola gider ve aynı sürede yumuşakça geri döner. Metin yerinde kalır. Menü yanındaki duraklatma düğmesi ve sistemin hareket azaltma tercihi desteklenir.
+- Doğrulama. Next.js 16.4.5 üretim derlemesi ve ESLint geçti. Chromium’da 320×568 ile 1920×1080 arasında 16 ölçüde kontrol edildi. 480×800, 480×1040 ve iki yönde tablet dahil, hareketin sonunda kapı görünür kaldı. Tam ekrana dokunarak giriş, bitiş, atlama, otomatik oynatma engeli, tam ekran reddi, yön değiştirme, duraklatma ve azaltılmış hareket denendi. Fiziksel telefon veya tablet kullanılmadı.
+- Çevrimdışı önizleme denemesinde eşleşmeyen mobil source öğesinin hata olayının geniş çekimi yanlışlıkla durdurabildiği görüldü. Video hatası ile kaynak seçimi ayrıldı. Son kaynak için hata durumunda fotoğraf gösterimi korundu. Next.js geri bildirim incelemesinde iletilecek bir çerçeve sorunu bulunmadı.
+
+### 2026-12-29 — Mobil slogan
+
+- Kullanıcı mobilde sloganın üstündeki klinik adının kaldırılmasını ve önceki açılış değişikliklerinin de doğrudan projeye eklenmesini istedi.
+- Klinik adı ve yanındaki çizgi 600 piksele kadar ve telefonu yatay tutarken 1000×500 piksele kadar gizlendi. Üstteki logo ve slogan korundu.
+- Doğrulama. ESLint ve üretim derlemesi geçti. Chromium’da altı telefon ölçüsünde klinik adı gizlendi, 768×1024, 1024×768 ve 1440×900 boyutlarında görünür kaldı. Dokuz ölçüde logo ve slogan göründü. 390×844 boyutunda tam ekrana giriş, otomatik çıkış, başlık ve arka plan hareketi yeniden doğrulandı. Next.js için bildirilecek bir sorun bulunmadı.
