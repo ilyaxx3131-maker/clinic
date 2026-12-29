@@ -4,6 +4,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./hero.module.css";
 
+// Present decoded pixels on a separate surface in Opera. Keep the native
+// player underneath for playback, controls and immediate fallback.
+function operaSurface(canvas) {
+  const isOpera = /\bOPR\//.test(navigator.userAgent) ||
+    navigator.userAgentData?.brands?.some(({ brand }) => /^Opera\b/i.test(brand));
+  if (!isOpera || !canvas) return null;
+  try {
+    return canvas.getContext("2d", { alpha: false });
+  } catch {
+    return null;
+  }
+}
+
 async function leaveFullscreen(hero) {
   if (!hero) return;
   try {
@@ -17,6 +30,7 @@ async function leaveFullscreen(hero) {
 export default function HeroVideo({ src, poster, phone, hasMatchingStill, children }) {
   const stageRef = useRef(null);
   const videoRef = useRef(null);
+  const canvasRef = useRef(null);
   const finishing = useRef(false);
   const [playback, setPlayback] = useState("loading");
   const [canFullscreen, setCanFullscreen] = useState(false);
@@ -59,17 +73,39 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
 
     let active = true;
     let frameId;
+    const canvas = canvasRef.current;
+    let surface = video.requestVideoFrameCallback && operaSurface(canvas);
+
+    function restoreNativeVideo() {
+      surface = null;
+      canvas.hidden = true;
+    }
+
+    function drawFrame() {
+      if (!surface || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+      try {
+        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+        }
+        surface.drawImage(video, 0, 0);
+        canvas.hidden = false;
+      } catch {
+        restoreNativeVideo();
+      }
+    }
 
     function updateFrame(_, metadata) {
       if (!active || finishing.current) return;
+      drawFrame();
       // Follow the turn into the room on the wide clip, even if playback stalls.
       const time = metadata?.mediaTime ?? video.currentTime;
-      if (time >= 2.8) {
+      if (!phoneScreen.matches && time >= 2.8) {
         const progress = Math.min(1, (time - 2.8) / 1.8);
         const eased = progress * progress * (3 - 2 * progress);
-        video.style.setProperty("--room-progress", eased);
-        if (progress === 1) return;
+        video.parentElement.style.setProperty("--room-progress", eased);
       }
+      if (!surface && (phoneScreen.matches || time >= 4.6)) return;
       frameId = video.requestVideoFrameCallback
         ? video.requestVideoFrameCallback(updateFrame)
         : window.requestAnimationFrame(updateFrame);
@@ -84,7 +120,7 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
         return;
       }
       setCanFullscreen(Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled));
-      if (!phoneScreen.matches) updateFrame();
+      updateFrame();
       video.play().then(() => {
         if (active && !finishing.current && !video.paused) setPlayback("playing");
       }).catch((error) => {
@@ -92,10 +128,12 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
       });
     });
 
+    if (surface) canvas.addEventListener("contextlost", restoreNativeVideo);
     phoneScreen.addEventListener("change", changeFormat);
     preference.addEventListener("change", skipMotion);
     return () => {
       active = false;
+      canvas.removeEventListener("contextlost", restoreNativeVideo);
       window.cancelAnimationFrame(startupFrame);
       if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(frameId);
       else window.cancelAnimationFrame(frameId);
@@ -191,6 +229,7 @@ export default function HeroVideo({ src, poster, phone, hasMatchingStill, childr
             <source media={phone.media} src={phone.src} type="video/mp4" />
             <source src={src} type="video/mp4" onError={() => finishIntro("unavailable")} />
           </video>
+          <canvas ref={canvasRef} className={styles.video} hidden aria-hidden="true" />
           {(playback === "loading" || needsTap) && (
             <picture>
               <source media={phone.media} srcSet={phone.poster} type="image/webp" />
