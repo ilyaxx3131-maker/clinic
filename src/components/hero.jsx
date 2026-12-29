@@ -17,7 +17,7 @@ const estedad = localFont({
 const introVideo = "/videos/heroVideo.mp4";
 const introPoster = "/videos/heroVideo-poster.webp";
 const phone = {
-  media: "(max-width: 600px) and (orientation: portrait)",
+  media: "(max-aspect-ratio: 5/8)",
   src: "/videos/hero-mobile-1929.mp4",
   poster: "/videos/hero-mobile-1929-poster.webp",
   still: "/videos/hero-mobile-1929-end.webp",

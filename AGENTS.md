@@ -265,3 +265,8 @@ Before the final response, run one reporting pass. If candidates remain, from th
 - Kullanıcı mobilde sloganın üstündeki klinik adının kaldırılmasını ve önceki açılış değişikliklerinin de doğrudan projeye eklenmesini istedi.
 - Klinik adı ve yanındaki çizgi 600 piksele kadar ve telefonu yatay tutarken 1000×500 piksele kadar gizlendi. Üstteki logo ve slogan korundu.
 - Doğrulama. ESLint ve üretim derlemesi geçti. Chromium’da altı telefon ölçüsünde klinik adı gizlendi, 768×1024, 1024×768 ve 1440×900 boyutlarında görünür kaldı. Dokuz ölçüde logo ve slogan göründü. 390×844 boyutunda tam ekrana giriş, otomatik çıkış, başlık ve arka plan hareketi yeniden doğrulandı. Next.js için bildirilecek bir sorun bulunmadı.
+
+### 2026-12-29 — 600 piksel civarında çocuk odası
+
+- Kullanıcı 605×620 örneğinde soldaki odanın kaybolduğunu bildirdi. Video, poster ve son kare artık 5:8 ve daha uzun dikey ekranlarda dikey çekimi kullanıyor. Kareye yakın ekranlarda geniş çekimin sol kenarı korunuyor. Dar tabletlerde koltuğa yer bırakıldı. Dikey çekimde kayma mesafesi yüzde 1,5 ile sınırlandı.
+- ESLint ve üretim derlemesi geçti. Chromium’da 605×620 açılışında video ve son kare gözle kontrol edildi. 599, 600, 601 ve 605 piksel genişliklerinde 620 piksel yükseklikte aynı kadraj doğrulandı. 14 ölçüde kaymanın son noktasında kapı konumu ve taşma kontrol edildi. Next.js için bildirilecek bir sorun bulunmadı.
